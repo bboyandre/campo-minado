@@ -4,6 +4,7 @@ import './minefield.css'
 
 const BOARD_SIZE = 8
 const MINE_COUNT = 10
+const SAFE_CELLS = BOARD_SIZE * BOARD_SIZE - MINE_COUNT
 const NEIGHBOR_OFFSETS = [
   [-1, -1],
   [-1, 0],
@@ -59,15 +60,21 @@ const countAdjacentMines = (board: Cell[][], row: number, col: number): number =
   return count
 }
 
-const createBoard = (): Cell[][] => {
-  const board = createEmptyBoard()
+const cloneBoard = (board: Cell[][]): Cell[][] =>
+  board.map((row) => row.map((cell) => ({ ...cell })))
+
+// Sorteia as minas no primeiro clique, nunca na célula clicada, para o jogador
+// não perder logo na primeira jogada. Bandeiras já colocadas são mantidas.
+const placeMines = (currentBoard: Cell[][], safeRow: number, safeCol: number): Cell[][] => {
+  const board = cloneBoard(currentBoard)
   let minesPlaced = 0
 
   while (minesPlaced < MINE_COUNT) {
     const row = Math.floor(Math.random() * BOARD_SIZE)
     const col = Math.floor(Math.random() * BOARD_SIZE)
+    const isSafeCell = row === safeRow && col === safeCol
 
-    if (!board[row][col].mine) {
+    if (!isSafeCell && !board[row][col].mine) {
       board[row][col].mine = true
       minesPlaced += 1
     }
@@ -139,16 +146,11 @@ const revealAllMines = (board: Cell[][]): void => {
 }
 
 const Minefield = (): ReactElement => {
-  const [board, setBoard] = useState<Cell[][]>(() => createBoard())
+  const [board, setBoard] = useState<Cell[][]>(createEmptyBoard)
   const [status, setStatus] = useState<GameStatus>('ready')
   const [flagsPlaced, setFlagsPlaced] = useState(0)
 
   const flagsLeft = MINE_COUNT - flagsPlaced
-
-  const safeCells = useMemo(
-    () => board.flat().filter((cell) => !cell.mine).length,
-    [board],
-  )
 
   const revealedSafeCells = useMemo(
     () => board.flat().filter((cell) => !cell.mine && cell.revealed).length,
@@ -156,7 +158,7 @@ const Minefield = (): ReactElement => {
   )
 
   const resetGame = (): void => {
-    setBoard(createBoard())
+    setBoard(createEmptyBoard())
     setStatus('ready')
     setFlagsPlaced(0)
   }
@@ -194,9 +196,10 @@ const Minefield = (): ReactElement => {
       return
     }
 
-    const nextBoard = board.map((currentRow) => currentRow.map((currentCell) => ({ ...currentCell })))
+    // Enquanto o jogo está 'ready' o tabuleiro ainda não tem minas.
+    const nextBoard = status === 'ready' ? placeMines(board, row, col) : cloneBoard(board)
 
-    if (cell.mine) {
+    if (nextBoard[row][col].mine) {
       revealAllMines(nextBoard)
       setBoard(nextBoard)
       setStatus('lost')
@@ -227,7 +230,7 @@ const Minefield = (): ReactElement => {
       return
     }
 
-    const nextBoard = board.map((currentRow) => currentRow.map((currentCell) => ({ ...currentCell })))
+    const nextBoard = cloneBoard(board)
     nextBoard[row][col].flagged = !cell.flagged
     setBoard(nextBoard)
   }
@@ -265,7 +268,7 @@ const Minefield = (): ReactElement => {
         </div>
         <div className='stat-box'>
           <span className='label'>Seguras</span>
-          <strong>{revealedSafeCells}/{safeCells}</strong>
+          <strong>{revealedSafeCells}/{SAFE_CELLS}</strong>
         </div>
       </div>
 

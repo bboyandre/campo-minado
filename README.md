@@ -7,6 +7,7 @@ Jogo de Campo Minado para o navegador, feito com React 19, TypeScript e Vite.
 - Tabuleiro de 8×8 com 10 minas.
 - **Clique esquerdo** revela uma célula. O número mostra quantas minas existem nas 8 células vizinhas. Células sem minas vizinhas revelam a região ao redor automaticamente.
 - **Clique direito** coloca ou remove uma bandeira (🚩). Células com bandeira não podem ser reveladas.
+- As minas só são sorteadas depois do primeiro clique, e nunca na célula clicada: o primeiro clique nunca perde.
 - Você vence ao revelar todas as células sem mina. Se revelar uma mina (💣), perde.
 - O botão de reinício gera um novo tabuleiro.
 

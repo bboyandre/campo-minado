@@ -5,14 +5,17 @@ import Minefield from './minefield'
 
 ;(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true
 
+// As minas são sorteadas no primeiro clique, nunca na célula clicada.
 // Minas fixas: linha 0 inteira (8 minas) + (1,0) e (1,1).
 // Clicar em (7,7), que não tem minas vizinhas, revela todas as células seguras.
+// O primeiro clique dos testes precisa ser fora dessas posições: o mock só oferece
+// estas 10 casas, e se uma delas for a clicada o sorteio nunca chega a 10 minas.
 const MINES: Array<[number, number]> = [
   [0, 0], [0, 1], [0, 2], [0, 3], [0, 4], [0, 5], [0, 6], [0, 7], [1, 0], [1, 1],
 ]
 
-const mockMinePositions = (): void => {
-  const values = MINES.flatMap(([row, col]) => [(row + 0.5) / 8, (col + 0.5) / 8])
+const mockMinePositions = (positions: Array<[number, number]> = MINES): void => {
+  const values = positions.flatMap(([row, col]) => [(row + 0.5) / 8, (col + 0.5) / 8])
   let index = 0
   jest.spyOn(Math, 'random').mockImplementation(() => values[index++ % values.length])
 }
@@ -84,7 +87,48 @@ describe('Minefield', () => {
     expect(container.querySelector('.modal-action')).not.toBeNull()
   })
 
+  it('não sorteia as minas antes do primeiro clique nem depois dele', () => {
+    rightClick(7, 7)
+    rightClick(7, 7)
+
+    expect(Math.random).not.toHaveBeenCalled()
+
+    click(2, 0)
+    const callsAfterFirstClick = jest.mocked(Math.random).mock.calls.length
+
+    expect(callsAfterFirstClick).toBeGreaterThan(0)
+
+    click(2, 1)
+
+    expect(jest.mocked(Math.random).mock.calls.length).toBe(callsAfterFirstClick)
+  })
+
+  it('o primeiro clique nunca é uma mina', () => {
+    // O sorteio tenta (0,0) primeiro; como é a célula clicada, a 10ª mina vai para (2,2).
+    mockMinePositions([...MINES, [2, 2]])
+
+    click(0, 0)
+
+    expect(cell(0, 0).className).toContain('revealed')
+    expect(cell(0, 0).className).not.toContain('mine')
+    expect(cell(0, 0).textContent).toBe('3')
+    expect(container.textContent).toContain('Jogo em andamento')
+
+    click(2, 2)
+
+    expect(container.textContent).toContain('Você perdeu!')
+  })
+
+  it('mantém as bandeiras colocadas antes do primeiro clique', () => {
+    rightClick(7, 6)
+    click(2, 0)
+
+    expect(cell(7, 6).textContent).toBe('🚩')
+    expect(stat('Bandeiras')).toBe('9')
+  })
+
   it('perde ao clicar em uma mina e revela todas as minas', () => {
+    click(2, 0)
     click(0, 0)
 
     expect(container.textContent).toContain('Você perdeu!')
@@ -93,6 +137,7 @@ describe('Minefield', () => {
   })
 
   it('ignora cliques no tabuleiro depois do fim do jogo', () => {
+    click(2, 0)
     click(0, 0)
     click(7, 7)
     rightClick(7, 6)
@@ -152,6 +197,7 @@ describe('Minefield', () => {
     expect(stat('Bandeiras')).toBe('10')
     expect(stat('Seguras')).toBe('0/54')
 
+    click(2, 0)
     click(0, 0)
     act(() => {
       (container.querySelector('.modal-action') as HTMLButtonElement).click()
