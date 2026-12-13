@@ -48,12 +48,18 @@ src/
 ├── components/
 │   ├── header/       # cabeçalho
 │   ├── footer/       # rodapé
-│   ├── minefield/    # tabuleiro, regras e testes
-│   │   └── minefield.test.tsx
+│   ├── minefield/
+│   │   ├── game.ts             # regras do jogo, sem React (minas, revelação, bandeiras, vitória/derrota)
+│   │   ├── game.test.ts        # testes das regras
+│   │   ├── minefield.tsx       # parte visual: desenha o tabuleiro e repassa os cliques para game.ts
+│   │   └── minefield.test.tsx  # testes do componente na tela
 │   └── modal/        # modal de vitória/derrota
 └── test/             # mocks usados pelo Jest
 ```
 
 ## Testes
 
-Os testes ficam ao lado do código (`*.test.ts` e `*.test.tsx`) e usam Jest 29 com `babel-jest` e `jsdom`.  Nos testes do tabuleiro, `Math.random` é mockado para posicionar as minas em lugares conhecidos.
+Os testes ficam ao lado do código (`*.test.ts` e `*.test.tsx`) e usam Jest 29 com `babel-jest` e `jsdom`.
+
+- `game.test.ts` testa as regras direto, sem tela. `placeMines` recebe o gerador aleatório como parâmetro, então os testes escolhem onde as minas caem.
+- `minefield.test.tsx` testa o componente na tela. Nele, `Math.random` é mockado para posicionar as minas em lugares conhecidos.
