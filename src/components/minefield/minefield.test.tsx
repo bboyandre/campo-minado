@@ -11,7 +11,16 @@ import Minefield from './minefield'
 // O primeiro clique dos testes precisa ser fora dessas posições: o mock só oferece
 // estas 10 casas, e se uma delas for a clicada o sorteio nunca chega a 10 minas.
 const MINES: Array<[number, number]> = [
-  [0, 0], [0, 1], [0, 2], [0, 3], [0, 4], [0, 5], [0, 6], [0, 7], [1, 0], [1, 1],
+  [0, 0],
+  [0, 1],
+  [0, 2],
+  [0, 3],
+  [0, 4],
+  [0, 5],
+  [0, 6],
+  [0, 7],
+  [1, 0],
+  [1, 1],
 ]
 
 const mockMinePositions = (positions: Array<[number, number]> = MINES): void => {
@@ -35,7 +44,9 @@ describe('Minefield', () => {
 
   const rightClick = (row: number, col: number): void => {
     act(() => {
-      cell(row, col).dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true }))
+      cell(row, col).dispatchEvent(
+        new MouseEvent('contextmenu', { bubbles: true, cancelable: true }),
+      )
     })
   }
 
@@ -190,7 +201,7 @@ describe('Minefield', () => {
     rightClick(7, 7)
     click(2, 0)
     act(() => {
-      (container.querySelector('.reset-button') as HTMLButtonElement).click()
+      ;(container.querySelector('.reset-button') as HTMLButtonElement).click()
     })
 
     expect(container.textContent).toContain('Pronto para começar')
@@ -200,7 +211,7 @@ describe('Minefield', () => {
     click(2, 0)
     click(0, 0)
     act(() => {
-      (container.querySelector('.modal-action') as HTMLButtonElement).click()
+      ;(container.querySelector('.modal-action') as HTMLButtonElement).click()
     })
 
     expect(container.querySelector('.modal-overlay')).toBeNull()

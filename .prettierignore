@@ -1,0 +1,7 @@
+dist
+coverage-jest
+build-test
+node_modules
+package-lock.json
+public
+src/assets

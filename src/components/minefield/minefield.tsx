@@ -268,14 +268,23 @@ const Minefield = (): ReactElement => {
         </div>
         <div className='stat-box'>
           <span className='label'>Seguras</span>
-          <strong>{revealedSafeCells}/{SAFE_CELLS}</strong>
+          <strong>
+            {revealedSafeCells}/{SAFE_CELLS}
+          </strong>
         </div>
       </div>
 
       <div className='board' role='grid' aria-label='Campo minado'>
         {board.map((row) =>
           row.map((cell) => {
-            const content = cell.flagged && !cell.revealed ? '🚩' : cell.revealed && cell.mine ? '💣' : cell.revealed && cell.adjacent > 0 ? String(cell.adjacent) : ''
+            const content =
+              cell.flagged && !cell.revealed
+                ? '🚩'
+                : cell.revealed && cell.mine
+                  ? '💣'
+                  : cell.revealed && cell.adjacent > 0
+                    ? String(cell.adjacent)
+                    : ''
 
             const cellClasses = [
               'cell',

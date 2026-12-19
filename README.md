@@ -26,16 +26,16 @@ O Vite mostra no terminal o endereço do servidor local.
 
 ## Scripts
 
-| Comando | O que faz |
-| --- | --- |
-| `npm run dev` | Servidor de desenvolvimento com HMR |
-| `npm run build` | Build de produção em `dist/` |
-| `npm run preview` | Serve o build de produção localmente |
-| `npm test` | Roda os testes com Jest (em série) |
-| `npm run test:parallel` | Roda os testes em paralelo |
-| `npm run coverage` | Testes com relatório de cobertura em `coverage-jest/` |
-| `npm run lint` | ESLint |
-| `npx tsc --noEmit` | Checagem de tipos (o build do Vite não checa tipos) |
+| Comando                 | O que faz                                             |
+| ----------------------- | ----------------------------------------------------- |
+| `npm run dev`           | Servidor de desenvolvimento com HMR                   |
+| `npm run build`         | Build de produção em `dist/`                          |
+| `npm run preview`       | Serve o build de produção localmente                  |
+| `npm test`              | Roda os testes com Jest (em série)                    |
+| `npm run test:parallel` | Roda os testes em paralelo                            |
+| `npm run coverage`      | Testes com relatório de cobertura em `coverage-jest/` |
+| `npm run lint`          | ESLint                                                |
+| `npx tsc --noEmit`      | Checagem de tipos (o build do Vite não checa tipos)   |
 
 A cobertura mínima exigida em `src/components/minefield/` é de 80%.
 
@@ -56,4 +56,4 @@ src/
 
 ## Testes
 
-Os testes ficam ao lado do código (`*.test.ts` e `*.test.tsx`) e usam Jest 29 com `babel-jest` e `jsdom`.  Nos testes do tabuleiro, `Math.random` é mockado para posicionar as minas em lugares conhecidos.
+Os testes ficam ao lado do código (`*.test.ts` e `*.test.tsx`) e usam Jest 29 com `babel-jest` e `jsdom`. Nos testes do tabuleiro, `Math.random` é mockado para posicionar as minas em lugares conhecidos.
