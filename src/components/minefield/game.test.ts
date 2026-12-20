@@ -16,12 +16,24 @@ import {
 // Minas fixas: linha 0 inteira (8 minas) + (1,0) e (1,1).
 // (7,7) não tem minas vizinhas: revelá-la abre todas as células seguras.
 const MINES: Array<[number, number]> = [
-  [0, 0], [0, 1], [0, 2], [0, 3], [0, 4], [0, 5], [0, 6], [0, 7], [1, 0], [1, 1],
+  [0, 0],
+  [0, 1],
+  [0, 2],
+  [0, 3],
+  [0, 4],
+  [0, 5],
+  [0, 6],
+  [0, 7],
+  [1, 0],
+  [1, 1],
 ]
 
 // Gerador que faz o sorteio de placeMines propor as posições na ordem dada.
 const proposePositions = (positions: Array<[number, number]>): (() => number) => {
-  const values = positions.flatMap(([row, col]) => [(row + 0.5) / BOARD_SIZE, (col + 0.5) / BOARD_SIZE])
+  const values = positions.flatMap(([row, col]) => [
+    (row + 0.5) / BOARD_SIZE,
+    (col + 0.5) / BOARD_SIZE,
+  ])
   let index = 0
   return () => values[index++ % values.length]
 }
@@ -34,7 +46,10 @@ const gameWithFixedMines = (): GameState => ({
 })
 
 const minePositions = (board: Cell[][]): string[] =>
-  board.flat().filter((cell) => cell.mine).map((cell) => `${cell.row},${cell.col}`)
+  board
+    .flat()
+    .filter((cell) => cell.mine)
+    .map((cell) => `${cell.row},${cell.col}`)
 
 describe('regras do jogo (game.ts)', () => {
   describe('createInitialGame', () => {
@@ -136,7 +151,9 @@ describe('regras do jogo (game.ts)', () => {
       const game = revealCell(gameWithFixedMines(), 0, 0)
 
       expect(game.status).toBe('lost')
-      expect(game.board.flat().filter((cell) => cell.mine && cell.revealed)).toHaveLength(MINE_COUNT)
+      expect(game.board.flat().filter((cell) => cell.mine && cell.revealed)).toHaveLength(
+        MINE_COUNT,
+      )
     })
 
     it('não altera o estado recebido', () => {
