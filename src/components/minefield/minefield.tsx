@@ -93,7 +93,9 @@ const Minefield = (): ReactElement => {
         </div>
         <div className='stat-box'>
           <span className='label'>Seguras</span>
-          <strong>{revealedSafeCells}/{SAFE_CELLS}</strong>
+          <strong>
+            {revealedSafeCells}/{SAFE_CELLS}
+          </strong>
         </div>
       </div>
 

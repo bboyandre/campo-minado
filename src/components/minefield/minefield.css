@@ -114,14 +114,30 @@
   color: white;
 }
 
-.cell-number-1 { color: #2563eb; }
-.cell-number-2 { color: #16a34a; }
-.cell-number-3 { color: #ef4444; }
-.cell-number-4 { color: #4f46e5; }
-.cell-number-5 { color: #b45309; }
-.cell-number-6 { color: #0f766e; }
-.cell-number-7 { color: #111827; }
-.cell-number-8 { color: #6b7280; }
+.cell-number-1 {
+  color: #2563eb;
+}
+.cell-number-2 {
+  color: #16a34a;
+}
+.cell-number-3 {
+  color: #ef4444;
+}
+.cell-number-4 {
+  color: #4f46e5;
+}
+.cell-number-5 {
+  color: #b45309;
+}
+.cell-number-6 {
+  color: #0f766e;
+}
+.cell-number-7 {
+  color: #111827;
+}
+.cell-number-8 {
+  color: #6b7280;
+}
 
 @media (max-width: 560px) {
   .minefield-panel {
