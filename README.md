@@ -4,7 +4,8 @@ Jogo de Campo Minado para o navegador, feito com React 19, TypeScript e Vite.
 
 ## Como jogar
 
-- Tabuleiro de 8×8 com 10 minas.
+- Três dificuldades, escolhidas no seletor: Iniciante (8×8, 10 minas), Intermediário (16×16, 40 minas) e Especialista (30×16, 99 minas). Trocar a dificuldade começa um novo jogo.
+- O cronômetro começa no primeiro clique e para quando o jogo termina.
 - **Clique esquerdo** revela uma célula. O número mostra quantas minas existem nas 8 células vizinhas. Células sem minas vizinhas revelam a região ao redor automaticamente.
 - **Clique direito** coloca ou remove uma bandeira (🚩). Células com bandeira não podem ser reveladas.
 - As minas só são sorteadas depois do primeiro clique, e nunca na célula clicada: o primeiro clique nunca perde.

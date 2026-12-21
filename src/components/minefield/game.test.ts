@@ -1,6 +1,8 @@
 import { describe, expect, it } from '@jest/globals'
 import {
   BOARD_SIZE,
+  DIFFICULTIES,
+  getSafeCells,
   MINE_COUNT,
   countRevealedSafeCells,
   createEmptyBoard,
@@ -40,6 +42,7 @@ const proposePositions = (positions: Array<[number, number]>): (() => number) =>
 
 // Jogo já iniciado, com as minas de MINES. (7,7) foi a célula do primeiro clique.
 const gameWithFixedMines = (): GameState => ({
+  difficulty: DIFFICULTIES.beginner,
   board: placeMines(createEmptyBoard(), 7, 7, proposePositions(MINES)),
   status: 'playing',
   flagsPlaced: 0,
@@ -206,6 +209,28 @@ describe('regras do jogo (game.ts)', () => {
 
       const lost = revealCell(gameWithFixedMines(), 0, 0)
       expect(toggleFlag(lost, 7, 7)).toBe(lost)
+    })
+  })
+
+  describe('dificuldades', () => {
+    it.each(Object.values(DIFFICULTIES))(
+      '$label: cria o tabuleiro $rows×$cols e sorteia $mines minas fora da célula do primeiro clique',
+      (difficulty) => {
+        const game = createInitialGame(difficulty)
+        expect(game.board).toHaveLength(difficulty.rows)
+        expect(game.board.every((row) => row.length === difficulty.cols)).toBe(true)
+
+        const started = revealCell(game, 0, 0)
+        expect(started.status).not.toBe('lost')
+        expect(minePositions(started.board)).toHaveLength(difficulty.mines)
+        expect(getSafeCells(difficulty)).toBe(difficulty.rows * difficulty.cols - difficulty.mines)
+      },
+    )
+
+    it('limita as bandeiras ao número de minas da dificuldade', () => {
+      let game = createInitialGame(DIFFICULTIES.intermediate)
+      for (let i = 0; i < 41; i += 1) game = toggleFlag(game, Math.floor(i / 16), i % 16)
+      expect(game.flagsPlaced).toBe(40)
     })
   })
 
