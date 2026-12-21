@@ -1,16 +1,17 @@
 // Parte visual do Campo Minado: desenha o tabuleiro e repassa os cliques.
 // As regras do jogo ficam em ./game.ts.
-import { useMemo, useState, type ReactElement } from 'react'
+import { useEffect, useMemo, useState, type ReactElement } from 'react'
 import Wins from '../modal/wins'
 import {
-  MINE_COUNT,
-  SAFE_CELLS,
+  DIFFICULTIES,
+  getSafeCells,
   countRevealedSafeCells,
   createInitialGame,
   isGameOver,
   revealCell,
   toggleFlag,
   type Cell,
+  type DifficultyId,
   type GameState,
   type GameStatus,
 } from './game'
@@ -22,6 +23,8 @@ const STATUS_LABELS: Record<GameStatus, string> = {
   won: 'Você venceu!',
   lost: 'Você perdeu!',
 }
+
+const formatTime = (seconds: number): string => String(Math.min(seconds, 999)).padStart(3, '0')
 
 const getCellContent = (cell: Cell): string => {
   if (cell.flagged && !cell.revealed) {
@@ -52,14 +55,28 @@ const getCellClasses = (cell: Cell): string =>
 
 const Minefield = (): ReactElement => {
   const [game, setGame] = useState<GameState>(createInitialGame)
-  const { board, status, flagsPlaced } = game
+  const [seconds, setSeconds] = useState(0)
+  const { board, status, flagsPlaced, difficulty } = game
 
-  const flagsLeft = MINE_COUNT - flagsPlaced
+  // O cronômetro começa no primeiro clique e para quando o jogo termina.
+  useEffect(() => {
+    if (status !== 'playing') {
+      return undefined
+    }
+
+    const interval = setInterval(() => setSeconds((current) => current + 1), 1000)
+    return () => clearInterval(interval)
+  }, [status])
+
+  const flagsLeft = difficulty.mines - flagsPlaced
   const revealedSafeCells = useMemo(() => countRevealedSafeCells(board), [board])
 
-  const resetGame = (): void => {
-    setGame(createInitialGame())
+  const startGame = (difficultyId: DifficultyId): void => {
+    setSeconds(0)
+    setGame(createInitialGame(DIFFICULTIES[difficultyId]))
   }
+
+  const resetGame = (): void => startGame(difficulty.id)
 
   const handleCellReveal = (row: number, col: number): void => {
     setGame((current) => revealCell(current, row, col))
@@ -82,10 +99,27 @@ const Minefield = (): ReactElement => {
         </button>
       </div>
 
+      <div className='difficulty-picker'>
+        <label className='label' htmlFor='difficulty'>
+          Dificuldade
+        </label>
+        <select
+          id='difficulty'
+          value={difficulty.id}
+          onChange={(event) => startGame(event.target.value as DifficultyId)}
+        >
+          {Object.values(DIFFICULTIES).map((option) => (
+            <option key={option.id} value={option.id}>
+              {option.label} ({option.cols}×{option.rows}, {option.mines} minas)
+            </option>
+          ))}
+        </select>
+      </div>
+
       <div className='stats-bar'>
         <div className='stat-box'>
           <span className='label'>Minas</span>
-          <strong>{MINE_COUNT}</strong>
+          <strong>{difficulty.mines}</strong>
         </div>
         <div className='stat-box'>
           <span className='label'>Bandeiras</span>
@@ -94,12 +128,21 @@ const Minefield = (): ReactElement => {
         <div className='stat-box'>
           <span className='label'>Seguras</span>
           <strong>
-            {revealedSafeCells}/{SAFE_CELLS}
+            {revealedSafeCells}/{getSafeCells(difficulty)}
           </strong>
+        </div>
+        <div className='stat-box'>
+          <span className='label'>Tempo</span>
+          <strong>{formatTime(seconds)}</strong>
         </div>
       </div>
 
-      <div className='board' role='grid' aria-label='Campo minado'>
+      <div
+        className={`board ${difficulty.cols > 8 ? 'board-dense' : ''}`}
+        role='grid'
+        aria-label='Campo minado'
+        style={{ gridTemplateColumns: `repeat(${difficulty.cols}, minmax(0, 1fr))` }}
+      >
         {board.map((row) =>
           row.map((cell) => (
             <button

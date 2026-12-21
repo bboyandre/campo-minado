@@ -2,9 +2,31 @@
 // Todas as funções que mudam o jogo recebem o estado atual e devolvem um estado
 // novo, sem alterar o que receberam.
 
-export const BOARD_SIZE = 8
-export const MINE_COUNT = 10
-export const SAFE_CELLS = BOARD_SIZE * BOARD_SIZE - MINE_COUNT
+export type DifficultyId = 'beginner' | 'intermediate' | 'expert'
+
+export type Difficulty = {
+  id: DifficultyId
+  label: string
+  rows: number
+  cols: number
+  mines: number
+}
+
+export const DIFFICULTIES: Record<DifficultyId, Difficulty> = {
+  beginner: { id: 'beginner', label: 'Iniciante', rows: 8, cols: 8, mines: 10 },
+  intermediate: { id: 'intermediate', label: 'Intermediário', rows: 16, cols: 16, mines: 40 },
+  expert: { id: 'expert', label: 'Especialista', rows: 16, cols: 30, mines: 99 },
+}
+
+export const DEFAULT_DIFFICULTY = DIFFICULTIES.beginner
+
+// Medidas do nível padrão (Iniciante).
+export const BOARD_SIZE = DEFAULT_DIFFICULTY.rows
+export const MINE_COUNT = DEFAULT_DIFFICULTY.mines
+
+export const getSafeCells = (difficulty: Difficulty): number =>
+  difficulty.rows * difficulty.cols - difficulty.mines
+export const SAFE_CELLS = getSafeCells(DEFAULT_DIFFICULTY)
 
 const NEIGHBOR_OFFSETS = [
   [-1, -1],
@@ -29,14 +51,15 @@ export type Cell = {
 export type GameStatus = 'ready' | 'playing' | 'won' | 'lost'
 
 export type GameState = {
+  difficulty: Difficulty
   board: Cell[][]
   status: GameStatus
   flagsPlaced: number
 }
 
-export const createEmptyBoard = (): Cell[][] =>
-  Array.from({ length: BOARD_SIZE }, (_, row) =>
-    Array.from({ length: BOARD_SIZE }, (_, col) => ({
+export const createEmptyBoard = (difficulty: Difficulty = DEFAULT_DIFFICULTY): Cell[][] =>
+  Array.from({ length: difficulty.rows }, (_, row) =>
+    Array.from({ length: difficulty.cols }, (_, col) => ({
       row,
       col,
       mine: false,
@@ -46,8 +69,9 @@ export const createEmptyBoard = (): Cell[][] =>
     })),
   )
 
-export const createInitialGame = (): GameState => ({
-  board: createEmptyBoard(),
+export const createInitialGame = (difficulty: Difficulty = DEFAULT_DIFFICULTY): GameState => ({
+  difficulty,
+  board: createEmptyBoard(difficulty),
   status: 'ready',
   flagsPlaced: 0,
 })
@@ -55,8 +79,8 @@ export const createInitialGame = (): GameState => ({
 const cloneBoard = (board: Cell[][]): Cell[][] =>
   board.map((row) => row.map((cell) => ({ ...cell })))
 
-const isInsideBoard = (row: number, col: number): boolean =>
-  row >= 0 && row < BOARD_SIZE && col >= 0 && col < BOARD_SIZE
+const isInsideBoard = (board: Cell[][], row: number, col: number): boolean =>
+  row >= 0 && row < board.length && col >= 0 && col < board[0].length
 
 export const countAdjacentMines = (board: Cell[][], row: number, col: number): number => {
   let count = 0
@@ -65,7 +89,7 @@ export const countAdjacentMines = (board: Cell[][], row: number, col: number): n
     const nextRow = row + rowOffset
     const nextCol = col + colOffset
 
-    if (isInsideBoard(nextRow, nextCol) && board[nextRow][nextCol].mine) {
+    if (isInsideBoard(board, nextRow, nextCol) && board[nextRow][nextCol].mine) {
       count += 1
     }
   }
@@ -81,13 +105,17 @@ export const placeMines = (
   safeRow: number,
   safeCol: number,
   random: () => number = Math.random,
+  mines: number = MINE_COUNT,
 ): Cell[][] => {
   const board = cloneBoard(currentBoard)
   let minesPlaced = 0
 
-  while (minesPlaced < MINE_COUNT) {
-    const row = Math.floor(random() * BOARD_SIZE)
-    const col = Math.floor(random() * BOARD_SIZE)
+  const rows = board.length
+  const cols = board[0].length
+
+  while (minesPlaced < mines) {
+    const row = Math.floor(random() * rows)
+    const col = Math.floor(random() * cols)
     const isSafeCell = row === safeRow && col === safeCol
 
     if (!isSafeCell && !board[row][col].mine) {
@@ -96,8 +124,8 @@ export const placeMines = (
     }
   }
 
-  for (let row = 0; row < BOARD_SIZE; row += 1) {
-    for (let col = 0; col < BOARD_SIZE; col += 1) {
+  for (let row = 0; row < rows; row += 1) {
+    for (let col = 0; col < cols; col += 1) {
       if (!board[row][col].mine) {
         board[row][col].adjacent = countAdjacentMines(board, row, col)
       }
@@ -140,7 +168,7 @@ const revealConnectedCells = (board: Cell[][], row: number, col: number): void =
       const nextCol = currentCol + colOffset
 
       if (
-        isInsideBoard(nextRow, nextCol) &&
+        isInsideBoard(board, nextRow, nextCol) &&
         !board[nextRow][nextCol].mine &&
         !board[nextRow][nextCol].revealed
       ) {
@@ -183,7 +211,10 @@ export const revealCell = (game: GameState, row: number, col: number): GameState
   }
 
   // Enquanto o jogo está 'ready' o tabuleiro ainda não tem minas.
-  const board = game.status === 'ready' ? placeMines(game.board, row, col) : cloneBoard(game.board)
+  const board =
+    game.status === 'ready'
+      ? placeMines(game.board, row, col, Math.random, game.difficulty.mines)
+      : cloneBoard(game.board)
 
   if (board[row][col].mine) {
     revealAllMines(board)
@@ -207,7 +238,7 @@ export const toggleFlag = (game: GameState, row: number, col: number): GameState
     return game
   }
 
-  if (!cell.flagged && game.flagsPlaced >= MINE_COUNT) {
+  if (!cell.flagged && game.flagsPlaced >= game.difficulty.mines) {
     return game
   }
 

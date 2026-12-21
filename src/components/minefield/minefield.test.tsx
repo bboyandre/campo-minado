@@ -217,4 +217,54 @@ describe('Minefield', () => {
     expect(container.querySelector('.modal-overlay')).toBeNull()
     expect(container.textContent).toContain('Pronto para começar')
   })
+
+  it('troca a dificuldade e redesenha o tabuleiro', () => {
+    const select = container.querySelector('#difficulty') as HTMLSelectElement
+
+    act(() => {
+      select.value = 'expert'
+      select.dispatchEvent(new Event('change', { bubbles: true }))
+    })
+
+    expect(container.querySelectorAll('.cell')).toHaveLength(16 * 30)
+    expect(stat('Minas')).toBe('99')
+    expect(stat('Bandeiras')).toBe('99')
+    expect(stat('Seguras')).toBe('0/381')
+  })
+
+  describe('cronômetro', () => {
+    beforeEach(() => {
+      jest.useFakeTimers()
+    })
+
+    afterEach(() => {
+      jest.useRealTimers()
+    })
+
+    it('só começa no primeiro clique, para ao fim do jogo e zera no reinício', () => {
+      expect(stat('Tempo')).toBe('000')
+
+      act(() => {
+        jest.advanceTimersByTime(3000)
+      })
+      expect(stat('Tempo')).toBe('000')
+
+      click(2, 0)
+      act(() => {
+        jest.advanceTimersByTime(3000)
+      })
+      expect(stat('Tempo')).toBe('003')
+
+      click(0, 0)
+      act(() => {
+        jest.advanceTimersByTime(3000)
+      })
+      expect(stat('Tempo')).toBe('003')
+
+      act(() => {
+        ;(container.querySelector('.reset-button') as HTMLButtonElement).click()
+      })
+      expect(stat('Tempo')).toBe('000')
+    })
+  })
 })
