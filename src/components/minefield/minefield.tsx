@@ -87,7 +87,7 @@ const Minefield = (): ReactElement => {
   }
 
   return (
-    <section className='minefield-panel'>
+    <section className={`minefield-panel ${difficulty.cols > 16 ? 'minefield-panel-wide' : ''}`}>
       <div className='game-header'>
         <div>
           <p className='label'>Status</p>
@@ -141,7 +141,9 @@ const Minefield = (): ReactElement => {
         className={`board ${difficulty.cols > 8 ? 'board-dense' : ''}`}
         role='grid'
         aria-label='Campo minado'
-        style={{ gridTemplateColumns: `repeat(${difficulty.cols}, minmax(0, 1fr))` }}
+        style={{
+          gridTemplateColumns: `repeat(${difficulty.cols}, minmax(${difficulty.cols > 8 ? '26px' : '0px'}, 1fr))`,
+        }}
       >
         {board.map((row) =>
           row.map((cell) => (
