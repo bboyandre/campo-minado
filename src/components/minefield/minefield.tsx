@@ -1,6 +1,6 @@
 // Parte visual do Campo Minado: desenha o tabuleiro e repassa os cliques.
 // As regras do jogo ficam em ./game.ts.
-import { useEffect, useMemo, useState, type ReactElement } from 'react'
+import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactElement } from 'react'
 import Wins from '../modal/wins'
 import {
   DIFFICULTIES,
@@ -42,6 +42,24 @@ const getCellContent = (cell: Cell): string => {
   return ''
 }
 
+const getCellLabel = (cell: Cell): string => {
+  const position = `Campo ${cell.row + 1}-${cell.col + 1}`
+
+  if (cell.flagged && !cell.revealed) {
+    return `${position}, com bandeira`
+  }
+
+  if (!cell.revealed) {
+    return position
+  }
+
+  if (cell.mine) {
+    return `${position}, mina`
+  }
+
+  return `${position}, ${cell.adjacent} ${cell.adjacent === 1 ? 'mina vizinha' : 'minas vizinhas'}`
+}
+
 const getCellClasses = (cell: Cell): string =>
   [
     'cell',
@@ -56,6 +74,8 @@ const getCellClasses = (cell: Cell): string =>
 const Minefield = (): ReactElement => {
   const [game, setGame] = useState<GameState>(createInitialGame)
   const [seconds, setSeconds] = useState(0)
+  const [focused, setFocused] = useState({ row: 0, col: 0 })
+  const cellRefs = useRef<Map<string, HTMLButtonElement>>(new Map())
   const { board, status, flagsPlaced, difficulty } = game
 
   // O cronômetro começa no primeiro clique e para quando o jogo termina.
@@ -84,6 +104,46 @@ const Minefield = (): ReactElement => {
 
   const handleFlagToggle = (row: number, col: number): void => {
     setGame((current) => toggleFlag(current, row, col))
+  }
+
+  // Navegação por teclado: setas movem o foco, Home/End vão ao início/fim da linha
+  // e F alterna a bandeira. Enter/Espaço revelam (comportamento do botão).
+  const handleCellKeyDown = (event: KeyboardEvent<HTMLButtonElement>, cell: Cell): void => {
+    const lastRow = difficulty.rows - 1
+    const lastCol = difficulty.cols - 1
+    let { row, col } = cell
+
+    switch (event.key) {
+      case 'ArrowUp':
+        row = Math.max(0, row - 1)
+        break
+      case 'ArrowDown':
+        row = Math.min(lastRow, row + 1)
+        break
+      case 'ArrowLeft':
+        col = Math.max(0, col - 1)
+        break
+      case 'ArrowRight':
+        col = Math.min(lastCol, col + 1)
+        break
+      case 'Home':
+        col = 0
+        break
+      case 'End':
+        col = lastCol
+        break
+      case 'f':
+      case 'F':
+        event.preventDefault()
+        handleFlagToggle(cell.row, cell.col)
+        return
+      default:
+        return
+    }
+
+    event.preventDefault()
+    setFocused({ row, col })
+    cellRefs.current.get(`${row}-${col}`)?.focus()
   }
 
   return (
@@ -151,12 +211,20 @@ const Minefield = (): ReactElement => {
               key={`${cell.row}-${cell.col}`}
               type='button'
               className={getCellClasses(cell)}
+              ref={(element) => {
+                if (element) {
+                  cellRefs.current.set(`${cell.row}-${cell.col}`, element)
+                }
+              }}
+              tabIndex={cell.row === focused.row && cell.col === focused.col ? 0 : -1}
+              onFocus={() => setFocused({ row: cell.row, col: cell.col })}
+              onKeyDown={(event) => handleCellKeyDown(event, cell)}
               onClick={() => handleCellReveal(cell.row, cell.col)}
               onContextMenu={(event) => {
                 event.preventDefault()
                 handleFlagToggle(cell.row, cell.col)
               }}
-              aria-label={`Campo ${cell.row + 1}-${cell.col + 1}`}
+              aria-label={getCellLabel(cell)}
             >
               {getCellContent(cell)}
             </button>
