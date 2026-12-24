@@ -34,7 +34,9 @@ describe('Minefield', () => {
   let root: Root
 
   const cell = (row: number, col: number): HTMLButtonElement =>
-    container.querySelector(`[aria-label="Campo ${row + 1}-${col + 1}"]`) as HTMLButtonElement
+    container.querySelector(
+      `[aria-label="Campo ${row + 1}-${col + 1}"], [aria-label^="Campo ${row + 1}-${col + 1},"]`,
+    ) as HTMLButtonElement
 
   const click = (row: number, col: number): void => {
     act(() => {
@@ -167,6 +169,32 @@ describe('Minefield', () => {
 
     expect(cell(7, 7).textContent).toBe('')
     expect(stat('Bandeiras')).toBe('10')
+  })
+
+  it('navega pelo teclado com setas e alterna a bandeira com F', () => {
+    const press = (target: HTMLElement, key: string): void => {
+      act(() => {
+        target.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }))
+      })
+    }
+
+    expect(cell(0, 0).tabIndex).toBe(0)
+    expect(cell(0, 1).tabIndex).toBe(-1)
+
+    press(cell(0, 0), 'ArrowRight')
+    expect(document.activeElement).toBe(cell(0, 1))
+    expect(cell(0, 1).tabIndex).toBe(0)
+
+    press(cell(0, 1), 'ArrowDown')
+    expect(document.activeElement).toBe(cell(1, 1))
+
+    press(cell(1, 1), 'ArrowUp')
+    press(cell(0, 1), 'ArrowUp')
+    expect(document.activeElement).toBe(cell(0, 1))
+
+    press(cell(0, 1), 'f')
+    expect(cell(0, 1).getAttribute('aria-label')).toBe('Campo 1-2, com bandeira')
+    expect(stat('Bandeiras')).toBe('9')
   })
 
   it('não revela célula com bandeira', () => {
