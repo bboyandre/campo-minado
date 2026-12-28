@@ -12,6 +12,17 @@ Jogo de Campo Minado para o navegador, feito com React 19, TypeScript e Vite.
 - Você vence ao revelar todas as células sem mina. Se revelar uma mina (💣), perde.
 - O botão de reinício gera um novo tabuleiro.
 
+### Teclado
+
+Use Tab para entrar no tabuleiro e, dentro dele:
+
+| Tecla            | O que faz                     |
+| ---------------- | ----------------------------- |
+| Setas            | Movem o foco entre as células |
+| `Home` / `End`   | Vão ao início / fim da linha  |
+| `Enter`/`Espaço` | Revelam a célula              |
+| `F`              | Coloca ou remove uma bandeira |
+
 ## Requisitos
 
 - Node.js 24 (versão fixada em `.nvmrc`). Com o nvm, rode `nvm use`.

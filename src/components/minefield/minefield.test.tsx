@@ -197,6 +197,51 @@ describe('Minefield', () => {
     expect(stat('Bandeiras')).toBe('9')
   })
 
+  it('mantém o tabuleiro na ordem do Tab ao trocar para um nível menor', () => {
+    const select = container.querySelector('#difficulty') as HTMLSelectElement
+    const choose = (value: string): void => {
+      act(() => {
+        select.value = value
+        select.dispatchEvent(new Event('change', { bubbles: true }))
+      })
+    }
+
+    choose('expert')
+    act(() => {
+      cell(11, 19).focus()
+    })
+    expect(cell(11, 19).tabIndex).toBe(0)
+
+    choose('beginner')
+
+    expect(cell(0, 0).tabIndex).toBe(0)
+    expect(container.querySelectorAll('.cell[tabindex="0"]')).toHaveLength(1)
+  })
+
+  it('não intercepta atalhos do navegador com Ctrl, Meta ou Alt', () => {
+    const shortcuts: KeyboardEventInit[] = [
+      { key: 'f', ctrlKey: true },
+      { key: 'f', metaKey: true },
+      { key: 'ArrowLeft', altKey: true },
+      { key: 'Home', ctrlKey: true },
+    ]
+
+    act(() => {
+      cell(0, 1).focus()
+    })
+
+    for (const shortcut of shortcuts) {
+      const event = new KeyboardEvent('keydown', { ...shortcut, bubbles: true, cancelable: true })
+      act(() => {
+        cell(0, 1).dispatchEvent(event)
+      })
+
+      expect(event.defaultPrevented).toBe(false)
+      expect(document.activeElement).toBe(cell(0, 1))
+      expect(stat('Bandeiras')).toBe('10')
+    }
+  })
+
   it('não revela célula com bandeira', () => {
     rightClick(7, 7)
     click(7, 7)

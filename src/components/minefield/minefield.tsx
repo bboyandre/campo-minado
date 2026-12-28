@@ -93,6 +93,7 @@ const Minefield = (): ReactElement => {
 
   const startGame = (difficultyId: DifficultyId): void => {
     setSeconds(0)
+    setFocused({ row: 0, col: 0 })
     setGame(createInitialGame(DIFFICULTIES[difficultyId]))
   }
 
@@ -109,6 +110,11 @@ const Minefield = (): ReactElement => {
   // Navegação por teclado: setas movem o foco, Home/End vão ao início/fim da linha
   // e F alterna a bandeira. Enter/Espaço revelam (comportamento do botão).
   const handleCellKeyDown = (event: KeyboardEvent<HTMLButtonElement>, cell: Cell): void => {
+    // Atalhos com modificadores (Ctrl+F, Alt+← etc.) continuam sendo do navegador.
+    if (event.ctrlKey || event.metaKey || event.altKey) {
+      return
+    }
+
     const lastRow = difficulty.rows - 1
     const lastCol = difficulty.cols - 1
     let { row, col } = cell
