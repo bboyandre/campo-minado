@@ -7,6 +7,8 @@ updates:
     groups:
       npm-dependencies:
         patterns: ['*']
+        # Versões major vêm em PRs separados, para saber qual delas quebrou algo.
+        update-types: [minor, patch]
   - package-ecosystem: github-actions
     directory: /
     schedule:
