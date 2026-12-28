@@ -8,8 +8,10 @@ on:
 permissions:
   contents: read
 
+# Em PRs, um push novo cancela a execução anterior. Na master, cada commit tem seu
+# próprio grupo, para nenhuma execução ser cancelada ou descartada da fila.
 concurrency:
-  group: ci-${{ github.ref }}
+  group: ci-${{ github.event_name == 'pull_request' && github.ref || github.sha }}
   cancel-in-progress: true
 
 jobs:
