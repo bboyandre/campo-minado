@@ -17,6 +17,7 @@ describe('modal de resultado', () => {
     })
 
     expect(container.textContent).toContain('Você venceu!')
+    expect(container.querySelector('.modal-animation')).not.toBeNull()
 
     const actionButton = container.querySelector('.modal-action') as HTMLButtonElement
     expect(actionButton?.textContent).toBe('Jogar novamente')
@@ -31,5 +32,20 @@ describe('modal de resultado', () => {
       root.unmount()
     })
     container.remove()
+  })
+
+  it('não carrega animação na derrota', () => {
+    const container = document.createElement('div')
+    const root = createRoot(container)
+
+    act(() => {
+      root.render(<Wins status='lost' onRestart={jest.fn()} />)
+    })
+
+    expect(container.querySelector('img')).toBeNull()
+
+    act(() => {
+      root.unmount()
+    })
   })
 })

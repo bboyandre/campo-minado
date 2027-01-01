@@ -1,4 +1,5 @@
-import React, { type ReactElement } from 'react'
+import React, { useState, type ReactElement } from 'react'
+import { VICTORY_ANIMATIONS } from './victoryAnimations'
 import './wins.css'
 
 type WinsProps = {
@@ -8,6 +9,10 @@ type WinsProps = {
 
 const Wins = ({ status, onRestart }: WinsProps): ReactElement => {
   const isWin = status === 'won'
+  // Sorteia uma vez por exibição do modal, para a animação não trocar a cada renderização.
+  const [animation] = useState(
+    () => VICTORY_ANIMATIONS[Math.floor(Math.random() * VICTORY_ANIMATIONS.length)],
+  )
 
   return (
     <div
@@ -28,6 +33,9 @@ const Wins = ({ status, onRestart }: WinsProps): ReactElement => {
             ×
           </button>
         </div>
+
+        {/* O navegador só baixa a animação exibida, e apenas na vitória. */}
+        {isWin && <img className='modal-animation' src={animation} alt='' />}
 
         <h2 id='game-result-title'>{isWin ? 'Você venceu!' : 'Você perdeu!'}</h2>
         <p>

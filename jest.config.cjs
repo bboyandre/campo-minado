@@ -9,6 +9,7 @@ module.exports = {
   },
   moduleNameMapper: {
     '\\.(css|less|scss)$': '<rootDir>/src/test/styleMock.js',
+    '\\.webp$': '<rootDir>/src/test/fileMock.js',
   },
   verbose: true,
   collectCoverage: true,
