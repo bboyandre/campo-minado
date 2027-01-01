@@ -2,6 +2,10 @@
 
 Jogo de Campo Minado para o navegador, feito com React 19, TypeScript e Vite.
 
+**[Jogar agora](https://campo-minado-jet-six.vercel.app/)**
+
+![Partida no nível Iniciante, do primeiro clique até a vitória](docs/demo.gif)
+
 ## Como jogar
 
 - Três dificuldades, escolhidas no seletor: Iniciante (8×8, 10 minas), Intermediário (16×16, 40 minas) e Especialista (30×16, 99 minas). Trocar a dificuldade começa um novo jogo.
