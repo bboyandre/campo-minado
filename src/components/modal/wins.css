@@ -42,6 +42,14 @@
   text-transform: uppercase;
 }
 
+.modal-animation {
+  display: block;
+  width: 100%;
+  height: min(35vh, 260px);
+  object-fit: contain;
+  margin-bottom: 1rem;
+}
+
 .modal-card h2 {
   margin: 0 0 0.5rem;
   font-size: clamp(1.8rem, 4vw, 2.25rem);
