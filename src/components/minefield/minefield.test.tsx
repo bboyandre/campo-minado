@@ -339,5 +339,17 @@ describe('Minefield', () => {
       })
       expect(stat('Tempo')).toBe('000')
     })
+
+    it('mostra o tempo real mesmo quando o navegador atrasa a contagem', () => {
+      click(2, 0)
+
+      // Com a aba escondida o navegador segura o setInterval: o relógio anda um
+      // minuto, mas nenhum toque acontece. O próximo precisa recuperar tudo.
+      act(() => {
+        jest.setSystemTime(Date.now() + 60_000)
+        jest.advanceTimersByTime(1000)
+      })
+      expect(stat('Tempo')).toBe('061')
+    })
   })
 })
