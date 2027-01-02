@@ -79,12 +79,17 @@ const Minefield = (): ReactElement => {
   const { board, status, flagsPlaced, difficulty } = game
 
   // O cronômetro começa no primeiro clique e para quando o jogo termina.
+  // O tempo vem da hora de início, e não da soma dos toques do setInterval, porque
+  // o navegador pode atrasá-los quando a aba está escondida.
   useEffect(() => {
     if (status !== 'playing') {
       return undefined
     }
 
-    const interval = setInterval(() => setSeconds((current) => current + 1), 1000)
+    const startedAt = Date.now()
+    const interval = setInterval(() => {
+      setSeconds(Math.floor((Date.now() - startedAt) / 1000))
+    }, 1000)
     return () => clearInterval(interval)
   }, [status])
 
